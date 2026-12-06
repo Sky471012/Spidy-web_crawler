@@ -1,0 +1,33 @@
+{
+  "name": "spidey",
+  "version": "1.0.0",
+  "description": "A distributed web crawler built with Node.js, MongoDB Atlas, and RabbitMQ",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "server": "node src/server.js",
+    "scheduler": "node src/scheduler/scheduler.js",
+    "worker": "node src/workers/worker.js",
+    "workers": "node src/workers/startWorkers.js",
+    "processor": "node src/processor/resultProcessor.js",
+    "verify": "node scripts/verify.js"
+  },
+  "keywords": [
+    "web-crawler",
+    "distributed",
+    "rabbitmq",
+    "mongodb",
+    "bloom-filter",
+    "consistent-hashing"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "amqplib": "^0.10.5",
+    "axios": "^1.7.9",
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5"
+  }
+}
