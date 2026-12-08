@@ -258,11 +258,30 @@ node src/workers/worker.js 0
 
 ## Seeding URLs
 
+**Bash / Linux / macOS:**
 ```bash
 curl -X POST http://localhost:5000/api/seed \
   -H "Content-Type: application/json" \
   -d '{"urls": ["https://example.com", "https://www.iana.org/domains/reserved"]}'
 ```
+
+**Windows PowerShell** (recommended — avoids quote-mangling):
+```powershell
+$body = @{ urls = @(
+  "https://example.com",
+  "https://www.iana.org/domains/reserved"
+) } | ConvertTo-Json
+
+Invoke-RestMethod -Method Post -Uri http://localhost:5000/api/seed `
+  -ContentType "application/json" -Body $body
+```
+
+**Windows PowerShell with `curl.exe`** (use `--%` so PowerShell doesn't strip the JSON quotes):
+```powershell
+curl.exe --% -X POST http://localhost:5000/api/seed -H "Content-Type: application/json" -d "{\"urls\":[\"https://example.com\",\"https://www.iana.org/domains/reserved\"]}"
+```
+
+> ⚠️ Plain `curl` in Windows PowerShell is an alias for `Invoke-WebRequest` and does not accept curl flags. Even `curl.exe` without `--%` mangles embedded `"` in JSON bodies, producing `Expected property name or '}' in JSON at position 1`.
 
 **Response (201):**
 ```json
@@ -278,6 +297,9 @@ Then watch the frontier fill with pages as scheduler → workers → processor r
 
 ```bash
 curl "http://localhost:5000/api/stats"
+```
+```powershell
+Invoke-RestMethod http://localhost:5000/api/stats | ConvertTo-Json -Depth 5
 ```
 
 ---
@@ -299,9 +321,14 @@ Errors are consistent: `{ "error": "message" }` with an appropriate HTTP status.
 
 ### Examples
 
+Each example shows bash `curl` first and the Windows PowerShell equivalent below it. PowerShell GETs work with either `Invoke-RestMethod` or `curl.exe` (no JSON body → no quote issues).
+
 **Stats**
 ```bash
 curl http://localhost:5000/api/stats
+```
+```powershell
+Invoke-RestMethod http://localhost:5000/api/stats | ConvertTo-Json -Depth 5
 ```
 ```json
 {
@@ -315,20 +342,32 @@ curl http://localhost:5000/api/stats
 ```bash
 curl "http://localhost:5000/api/frontier?status=pending&limit=5"
 ```
+```powershell
+Invoke-RestMethod "http://localhost:5000/api/frontier?status=pending&limit=5" | ConvertTo-Json -Depth 5
+```
 
 **List pages**
 ```bash
 curl "http://localhost:5000/api/pages?limit=5"
+```
+```powershell
+Invoke-RestMethod "http://localhost:5000/api/pages?limit=5" | ConvertTo-Json -Depth 5
 ```
 
 **Page details**
 ```bash
 curl http://localhost:5000/api/pages/<id>
 ```
+```powershell
+Invoke-RestMethod "http://localhost:5000/api/pages/<id>" | ConvertTo-Json -Depth 5
+```
 
 **Search (Atlas Search, fuzzy, relevance-ranked, paginated)**
 ```bash
 curl "http://localhost:5000/api/search?q=javascript&page=1&limit=10"
+```
+```powershell
+Invoke-RestMethod "http://localhost:5000/api/search?q=javascript&page=1&limit=10" | ConvertTo-Json -Depth 5
 ```
 ```json
 {
@@ -352,6 +391,9 @@ curl "http://localhost:5000/api/search?q=javascript&page=1&limit=10"
 **Retry a failed URL**
 ```bash
 curl -X POST http://localhost:5000/api/retry/<id>
+```
+```powershell
+Invoke-RestMethod -Method Post "http://localhost:5000/api/retry/<id>"
 ```
 ```json
 { "message": "URL queued for retry", "url": { "id": "...", "normalizedUrl": "https://example.com/", "status": "pending" } }
