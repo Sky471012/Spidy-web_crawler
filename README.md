@@ -214,9 +214,9 @@ Atlas Search does **not** create indexes automatically. Create one before using 
   "mappings": {
     "dynamic": false,
     "fields": {
-      "title":       { "type": "string", "analyzer": "lucene.standard", "norms": true },
-      "description": { "type": "string", "analyzer": "lucene.standard", "norms": true },
-      "content":     { "type": "string", "analyzer": "lucene.standard", "norms": true },
+      "title":       { "type": "string", "analyzer": "lucene.standard", "norms": "include" },
+      "description": { "type": "string", "analyzer": "lucene.standard", "norms": "include" },
+      "content":     { "type": "string", "analyzer": "lucene.standard", "norms": "include" },
       "domain":      { "type": "string", "analyzer": "lucene.keyword" }
     }
   }
